@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FAQ一覧</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="faq-page">
+<p>FAQ一覧</p>
+<label for="faq-search">キーワード検索</label>
+<input id="faq-search" type="search" placeholder="質問や回答を検索">
+<aside class="faq-contact" aria-label="未掲載質問のお問い合わせ">
+  <p>お探しの回答が見つからない場合は、未掲載質問フォームからお問い合わせください。</p>
+  <a href="https://docs.google.com/forms/d/1hEoC6c4MovzlJseH_h092XVKuqwcSr2jPec78F9dAqE/edit" target="_blank" rel="noopener noreferrer">未掲載質問フォームを開く</a>
+</aside>
+<div id="faq-list" aria-live="polite"></div>
+
+<script>
+  const faqList = document.getElementById("faq-list");
+  const searchInput = document.getElementById("faq-search");
+  let faqs = [];
+
+  function renderFaqs() {
+    const keyword = searchInput.value.trim().toLocaleLowerCase();
+    const filteredFaqs = faqs.filter(faq =>
+      `${faq.question} ${faq.answer}`.toLocaleLowerCase().includes(keyword)
+    );
+
+    faqList.innerHTML = filteredFaqs.length
+      ? filteredFaqs.map(faq => `<section><h2>${faq.question}</h2><p>${faq.answer}</p></section>`).join("")
+      : "<p>該当するFAQはありません。</p>";
+  }
+
+  searchInput.addEventListener("input", renderFaqs);
+
+  fetch("./faq.json")
+    .then(response => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then(data => {
+      faqs = data;
+      renderFaqs();
+    })
+    .catch(error => {
+      faqList.textContent = "FAQの読み込みに失敗しました。";
+      console.error("FAQの読み込みに失敗しました:", error);
+    });
+</script>
+</body>
+</html>
+
